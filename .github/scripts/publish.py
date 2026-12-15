@@ -82,7 +82,11 @@ def handoff(ref):
     if obj["type"] != "tag":
         raise ValueError("Annotated tag required")
     info = api("git/tags/" + obj["sha"])
-    if info["tag"] != ref or info["object"]["sha"] != gh("git", "rev-parse", "HEAD").strip():
+    if (
+        info["tag"] != ref
+        or info["object"]["sha"]
+        != subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    ):
         raise ValueError("Unexpected mirror commit")
     data = base64.b64decode(info["message"].strip(), validate=True)
     box = AESGCM(base64.b64decode(os.environ["RELEASE_HANDOFF_KEY"], validate=True))
